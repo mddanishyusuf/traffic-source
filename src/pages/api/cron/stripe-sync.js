@@ -1,3 +1,4 @@
+import { safeEqual } from '@/lib/safeEqual';
 import { syncStripePayments } from '@/lib/stripe-sync';
 
 export default async function handler(req, res) {
@@ -6,7 +7,7 @@ export default async function handler(req, res) {
   }
 
   const cronSecret = req.headers['x-cron-secret'];
-  if (process.env.CRON_SECRET && cronSecret !== process.env.CRON_SECRET) {
+  if (process.env.CRON_SECRET && !safeEqual(cronSecret, process.env.CRON_SECRET)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
